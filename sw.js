@@ -1,10 +1,12 @@
-const CACHE_NAME = "dandandan-bible-v29";
+const CACHE_NAME = "dandandan-bible-v31";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
-  "./manifest.webmanifest",
+  "./styles.css?v=31",
+  "./app.js?v=30",
+  "./certificate-logo.js?v=30",
+  "./certificate.js?v=30",
+  "./manifest.webmanifest?v=30",
   "./icon.svg",
   "./church-logo.png",
 ];

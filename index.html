@@ -7,10 +7,10 @@
     <meta name="theme-color" content="#1f6f5b" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="단.단.단" />
-    <link rel="manifest" href="./manifest.webmanifest?v=29" />
+    <link rel="manifest" href="./manifest.webmanifest?v=30" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon.svg" />
-    <link rel="stylesheet" href="./styles.css?v=29" />
+    <link rel="stylesheet" href="./styles.css?v=31" />
   </head>
   <body>
     <main class="app-shell">
@@ -80,6 +80,7 @@
           <div class="progress-track" aria-hidden="true">
             <div id="progressFill"></div>
           </div>
+          <button id="certificateToggle" class="secondary-action certificate-toggle" type="button" hidden>완독증서 받기</button>
           <button id="progressTableToggle" class="secondary-action" type="button">전체 진행표</button>
           <button id="completeBeforeToday" class="secondary-action" type="button">오늘 이전 통독 완료</button>
           <button id="undoCompleteBeforeToday" class="secondary-action undo-action" type="button" hidden>방금 완료 처리 되돌리기</button>
@@ -93,7 +94,7 @@
         <div class="playlist-list" id="playlistList"></div>
       </aside>
       <footer class="app-footer" aria-label="교회 로고">
-        <img class="church-logo" src="./church-logo.png" alt="광명제일 신안교회" />
+        <img class="church-logo" src="./church-logo.png" alt="광주 신안교회" />
       </footer>
     </main>
 
@@ -197,6 +198,35 @@
       </form>
     </dialog>
 
+    <dialog id="certificateDialog" aria-labelledby="certificateTitle">
+      <div class="certificate-dialog-body">
+        <div class="dialog-header">
+          <h2 id="certificateTitle">완독증서</h2>
+          <form method="dialog">
+            <button class="icon-button" value="close" aria-label="닫기" title="닫기">×</button>
+          </form>
+        </div>
+        <form id="certificateForm" class="certificate-fields">
+          <p class="certificate-congratulations">한 해 동안 성경통독을 완료하신 것을 축하드립니다.</p>
+          <label for="certificateName">이름을 입력해주세요</label>
+          <input id="certificateName" type="text" autocomplete="name" maxlength="40" required />
+          <div id="certificateDateField" hidden>
+            <label for="certificateDate">마지막으로 통독 완료를 체크한 날짜</label>
+            <input id="certificateDate" type="date" min="2026-01-01" />
+          </div>
+          <button class="primary-action" type="submit">완독증서 보기</button>
+        </form>
+        <div id="certificatePreview" class="certificate-preview" hidden>
+          <img id="certificateImage" alt="" width="1440" height="1920" />
+          <button id="certificateSave" class="primary-action" type="button">핸드폰에 저장하기</button>
+          <button id="certificateEdit" class="secondary-action" type="button">이름 수정</button>
+        </div>
+        <p id="certificateStatus" role="status"></p>
+      </div>
+    </dialog>
+
+    <script src="./certificate-logo.js?v=30"></script>
+    <script src="./certificate.js?v=30"></script>
     <script>
       (() => {
         const cacheStamp = new Date().toISOString().slice(0, 16).replace(/\D/g, "");
@@ -213,7 +243,7 @@
           .catch(() => {
             window.VIDEO_BY_DATE = window.VIDEO_BY_DATE || {};
           })
-          .finally(() => loadScript("./app.js?v=29"));
+          .finally(() => loadScript("./app.js?v=30"));
       })();
     </script>
     <script>

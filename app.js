@@ -297,6 +297,8 @@ const state = {
   currentIndex: initialIndex,
   playlistId: localStorage.getItem(`${STORAGE_PREFIX}-playlist-id`) || DEFAULT_PLAYLIST_ID,
   completed: new Set(JSON.parse(localStorage.getItem(`${STORAGE_PREFIX}-completed`) || "[]")),
+  completionDate: localStorage.getItem(`${STORAGE_PREFIX}-completion-date`) || "",
+  certificateName: localStorage.getItem(`${STORAGE_PREFIX}-certificate-name`) || "",
   collapsedMonths: new Set(getInitialCollapsedMonths(initialIndex)),
   filter: "",
   lastBulkCompletion: null,
@@ -333,6 +335,20 @@ const emptyPlayer = document.querySelector("#emptyPlayer");
 const openYoutube = document.querySelector("#openYoutube");
 const playlistInput = document.querySelector("#playlistInput");
 const saveSettings = document.querySelector("#saveSettings");
+const certificateToggle = document.querySelector("#certificateToggle");
+const certificateDialog = document.querySelector("#certificateDialog");
+const certificateForm = document.querySelector("#certificateForm");
+const certificateName = document.querySelector("#certificateName");
+const certificateDateField = document.querySelector("#certificateDateField");
+const certificateDate = document.querySelector("#certificateDate");
+const certificatePreview = document.querySelector("#certificatePreview");
+const certificateImage = document.querySelector("#certificateImage");
+const certificateSave = document.querySelector("#certificateSave");
+const certificateEdit = document.querySelector("#certificateEdit");
+const certificateStatus = document.querySelector("#certificateStatus");
+let certificateRequest = 0;
+let certificateFile;
+let certificateImageUrl;
 
 function extractPlaylistId(value) {
   const trimmed = value.trim();
@@ -350,6 +366,8 @@ function saveState() {
   localStorage.setItem(`${STORAGE_PREFIX}-current-index`, String(state.currentIndex));
   localStorage.setItem(`${STORAGE_PREFIX}-playlist-id`, state.playlistId);
   localStorage.setItem(`${STORAGE_PREFIX}-completed`, JSON.stringify([...state.completed]));
+  localStorage.setItem(`${STORAGE_PREFIX}-completion-date`, state.completionDate);
+  localStorage.setItem(`${STORAGE_PREFIX}-certificate-name`, state.certificateName);
   localStorage.setItem(`${STORAGE_PREFIX}-collapsed-months`, JSON.stringify([...state.collapsedMonths]));
   localStorage.setItem(`${STORAGE_PREFIX}-month-layout-initialized`, "true");
   localStorage.setItem(`${STORAGE_PREFIX}-last-open-date`, getKoreaTodayStorageKey());
@@ -434,32 +452,31 @@ function scrollToPlayer() {
   });
 }
 
-function toggleCompleted(day) {
-  const reading = readings.find((entry) => entry.day === day);
-  if (!reading) return;
-  if (isInactiveReading(reading) || isSpecialVideoReading(reading)) return;
+function isFullyCompleted() {
+  return [...getCompletionUnits()].every((id) => state.completed.has(id));
+}
 
-  const key = reading.completionId;
-  if (state.completed.has(key)) {
-    state.completed.delete(key);
-  } else {
-    state.completed.add(key);
-  }
+function finishCompletionChange(wasComplete) {
+  const complete = isFullyCompleted();
+  const justCompleted = complete && !wasComplete;
+  if (justCompleted) state.completionDate = getKoreaTodayStorageKey();
+  if (!complete) state.completionDate = "";
   saveState();
   render();
+  if (justCompleted) openCertificate({ enterName: true });
 }
 
 function toggleCompletedById(completionId) {
   const reading = readings.find((entry) => entry.completionId === completionId);
   if (!reading || isInactiveReading(reading) || isSpecialVideoReading(reading)) return;
 
+  const wasComplete = isFullyCompleted();
   if (state.completed.has(completionId)) {
     state.completed.delete(completionId);
   } else {
     state.completed.add(completionId);
   }
-  saveState();
-  render();
+  finishCompletionChange(wasComplete);
 }
 
 function toggleMonth(month) {
@@ -528,7 +545,8 @@ function completeUntilToday() {
   const todayIndex = getDefaultIndex();
   const currentYear = getKoreaTodayDate().getFullYear();
   const lastIndex = currentYear === PROGRAM_YEAR ? todayIndex : state.currentIndex;
-  const previousCompleted = [...state.completed];
+  const wasComplete = isFullyCompleted();
+  state.lastBulkCompletion = { completed: new Set(state.completed), completionDate: state.completionDate };
 
   readings.slice(0, lastIndex).forEach((reading) => {
     if (isInactiveReading(reading) || isSpecialVideoReading(reading)) return;
@@ -536,19 +554,84 @@ function completeUntilToday() {
     state.completed.add(reading.completionId);
   });
 
-  state.lastBulkCompletion = previousCompleted;
-  saveState();
-  render();
+  finishCompletionChange(wasComplete);
   undoCompleteBeforeToday.hidden = false;
 }
 
 function renderProgress() {
   const units = getCompletionUnits();
   const completedCount = [...units].filter((unit) => state.completed.has(unit)).length;
-  const percent = Math.round((completedCount / units.size) * 100);
+  const complete = completedCount === units.size;
+  const percent = complete ? 100 : Math.min(99, Math.round((completedCount / units.size) * 100));
   progressText.textContent = `${percent}%`;
   progressCount.textContent = `${completedCount}개 완료`;
   progressFill.style.width = `${percent}%`;
+  certificateToggle.hidden = !complete;
+  certificateToggle.textContent = state.certificateName && state.completionDate ? "완독증서 보기" : "완독증서 받기";
+}
+
+function showCertificateForm() {
+  certificateRequest += 1;
+  certificateForm.hidden = false;
+  certificateForm.querySelector('button[type="submit"]').disabled = false;
+  certificatePreview.hidden = true;
+  certificateStatus.textContent = "";
+  certificateName.value = state.certificateName;
+  const needDate = !state.completionDate;
+  certificateDateField.hidden = !needDate;
+  certificateDate.disabled = !needDate;
+  certificateDate.required = needDate;
+  certificateDate.max = getKoreaTodayStorageKey();
+  certificateDate.value = "";
+  certificateName.focus();
+}
+
+function openCertificate({ enterName = false } = {}) {
+  if (!isFullyCompleted() || certificateDialog.open) return;
+  certificateDialog.showModal();
+  if (enterName || !state.certificateName || !state.completionDate) {
+    showCertificateForm();
+  } else {
+    certificateForm.hidden = true;
+    displayCertificate(state.certificateName, state.completionDate);
+  }
+}
+
+async function displayCertificate(name, date) {
+  const request = ++certificateRequest;
+  const submit = certificateForm.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  certificatePreview.hidden = true;
+  certificateStatus.textContent = "완독증서를 만드는 중이에요.";
+  const [year, month, day] = date.split("-").map(Number);
+  const dateLabel = `${year}년 ${month}월 ${day}일`;
+
+  try {
+    const blob = await createCertificateImage(name, dateLabel);
+    if (!certificateDialog.open || request !== certificateRequest) return;
+
+    certificateFile = new File([blob], "2026-dandandan-certificate.png", { type: "image/png" });
+    if (certificateImageUrl) URL.revokeObjectURL(certificateImageUrl);
+    certificateImageUrl = URL.createObjectURL(certificateFile);
+    certificateImage.src = certificateImageUrl;
+    certificateImage.alt = `2026 단.단.단 성경통독 완독증서. ${name} 님, ${dateLabel}`;
+    state.certificateName = name;
+    state.completionDate = date;
+    saveState();
+    renderProgress();
+    certificateForm.hidden = true;
+    certificatePreview.hidden = false;
+    certificateStatus.textContent = "";
+    certificateSave.focus({ preventScroll: true });
+  } catch {
+    if (!certificateDialog.open || request !== certificateRequest) return;
+    showCertificateForm();
+    certificateName.value = name;
+    if (!certificateDate.disabled) certificateDate.value = date;
+    certificateStatus.textContent = "완독증서를 만들지 못했어요. 다시 시도해 주세요.";
+  } finally {
+    if (request === certificateRequest) submit.disabled = false;
+  }
 }
 
 function getVisibleReadings() {
@@ -840,12 +923,53 @@ todayDay.addEventListener("click", () => {
   scrollToPlayer();
 });
 nextDay.addEventListener("click", () => setDay(state.currentIndex + 1));
-completeToday.addEventListener("click", () => toggleCompleted(readings[state.currentIndex].day));
+completeToday.addEventListener("click", () => toggleCompletedById(readings[state.currentIndex].completionId));
+certificateToggle.addEventListener("click", () => openCertificate());
+certificateForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = certificateName.value.trim();
+  if (!name) {
+    certificateStatus.textContent = "증서에 들어갈 이름을 입력해 주세요.";
+    certificateName.focus();
+    return;
+  }
+  displayCertificate(name, state.completionDate || certificateDate.value);
+});
+certificateEdit.addEventListener("click", showCertificateForm);
+certificateDialog.addEventListener("close", () => {
+  certificateRequest += 1;
+  if (certificateImageUrl) URL.revokeObjectURL(certificateImageUrl);
+  certificateImageUrl = undefined;
+  certificateFile = undefined;
+  certificateImage.removeAttribute("src");
+  certificatePreview.hidden = true;
+});
+certificateSave.addEventListener("click", async () => {
+  if (!certificateFile) return;
+  const file = certificateFile;
+  const url = certificateImageUrl;
+  const shareData = { files: [file] };
+  if (navigator.share && navigator.canShare?.(shareData)) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (error) {
+      if (error.name === "AbortError" || certificateImageUrl !== url) return;
+    }
+  }
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+});
 completeBeforeToday.addEventListener("click", completeUntilToday);
 undoCompleteBeforeToday.addEventListener("click", () => {
   if (!state.lastBulkCompletion) return;
 
-  state.completed = new Set(state.lastBulkCompletion);
+  state.completed = state.lastBulkCompletion.completed;
+  state.completionDate = state.lastBulkCompletion.completionDate;
   state.lastBulkCompletion = null;
   undoCompleteBeforeToday.hidden = true;
   saveState();

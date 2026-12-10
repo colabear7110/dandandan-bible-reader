@@ -190,8 +190,16 @@ h2 {
 }
 
 .install-action[hidden],
-.undo-action[hidden] {
+.undo-action[hidden],
+.certificate-toggle[hidden],
+.certificate-fields[hidden],
+.certificate-preview[hidden] {
   display: none;
+}
+
+.certificate-toggle {
+  background: var(--soft);
+  border-color: #bdd5ca;
 }
 
 .video-frame {
@@ -302,7 +310,8 @@ menu button,
 }
 
 .search-row input,
-.settings-form input {
+.settings-form input,
+.certificate-fields input {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -485,10 +494,63 @@ dialog::backdrop {
 }
 
 .settings-form,
-.progress-dialog {
+.progress-dialog,
+.certificate-dialog-body {
   padding: 18px;
   display: grid;
   gap: 16px;
+}
+
+.certificate-fields,
+.certificate-preview {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.certificate-congratulations {
+  margin: 0 0 4px;
+  color: var(--accent-dark);
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.certificate-fields label {
+  display: block;
+  font-weight: 800;
+}
+
+.certificate-fields input {
+  min-width: 0;
+}
+
+#certificateDateField input {
+  margin-top: 8px;
+}
+
+.certificate-preview img {
+  display: block;
+  justify-self: center;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 58vh;
+  max-height: 58dvh;
+}
+
+.certificate-preview .secondary-action {
+  margin-top: 0;
+}
+
+#certificateStatus {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+#certificateStatus:empty {
+  display: none;
 }
 
 .progress-overview {
