@@ -335,5 +335,9 @@ window.VIDEO_BY_DATE = {
   "12-10": "pQ4TUILfFj8",
   "12-11": "WMFDbLyvYBY",
   "12-12": "5jc0mUOG5os",
-  "12-13": "UGEWf1DBxIU"
+  "12-13": "UGEWf1DBxIU",
+  "12-14": "BhoF0pOXXu0",
+  "12-15": "78V2iBK8vY4",
+  "12-16": "ZXbhkAXEHN4",
+  "12-17": "TGxGK0I2nLU"
 };
