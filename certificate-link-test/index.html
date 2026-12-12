@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1f6f5b" />
+    <title>링크로 증서 받기 테스트 | 2026 단.단.단 성경통독</title>
+    <link rel="stylesheet" href="./page.css" />
+    <script defer src="../certificate-test/certificate-logo.js?v=30"></script>
+    <script defer src="../certificate-test/certificate.js?v=test-1"></script>
+    <script defer src="./page.js?v=test-1"></script>
+  </head>
+  <body>
+    <main class="certificate-page">
+      <header class="page-heading">
+        <p class="program-name">2026 단.단.단 성경통독</p>
+        <h1>링크로 증서 받기 테스트</h1>
+      </header>
+
+      <form id="claimForm" class="claim-form">
+        <p class="congratulations">한 해 동안 성경통독을 완료하신 것을 축하드립니다.</p>
+        <label class="attestation">
+          <input type="checkbox" name="completed" required />
+          <span>창세기부터 요한계시록까지 통독을 마쳤습니다.</span>
+        </label>
+        <div class="field">
+          <label for="recipientName">이름을 입력해주세요</label>
+          <input id="recipientName" name="recipientName" type="text" autocomplete="name" maxlength="40" required />
+        </div>
+        <button id="viewCertificate" class="primary" type="submit">완독증서 보기</button>
+      </form>
+
+      <section id="certificateResult" class="certificate-result" aria-label="완독증서 미리보기" hidden>
+        <img id="resultImage" width="1440" height="1920" alt="" />
+        <button id="saveCertificate" class="primary" type="button">핸드폰에 저장하기</button>
+        <button id="editCertificate" class="secondary" type="button">이름 수정</button>
+      </section>
+
+      <p id="pageStatus" class="status" role="status"></p>
+      <noscript><p class="notice">완독증서를 받으려면 브라우저에서 자바스크립트를 켜주세요.</p></noscript>
+      <footer class="page-footer"><img id="churchLogo" width="240" height="80" alt="광주 신안교회" /></footer>
+    </main>
+  </body>
+</html>

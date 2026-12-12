@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>앱에서 완독하기 테스트 | 단.단.단 성경통독</title>
+    <meta name="theme-color" content="#1f6f5b" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css?v=31" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="player-panel" aria-labelledby="app-title">
+        <div class="topbar">
+          <div class="brand-block">
+            <p class="kicker">앱에서 완독하기 테스트</p>
+            <h1 id="app-title">단.단.단 성경통독</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="guideToggle" type="button" aria-label="앱 안내 열기" title="앱 안내">
+              i
+            </button>
+            <button class="icon-button text-size-button" id="decreaseTextSize" type="button" aria-label="글자 작게" title="글자 작게">
+              -
+            </button>
+            <button class="icon-button text-size-button" id="increaseTextSize" type="button" aria-label="글자 크게" title="글자 크게">
+              +
+            </button>
+            <button class="icon-button settings-hidden" id="settingsToggle" type="button" aria-label="설정 열기" title="설정">
+              ⚙
+            </button>
+          </div>
+        </div>
+
+        <div class="today-strip">
+          <div>
+            <span class="label">오늘의 통독</span>
+            <strong id="todayTitle">1일차 성경통독</strong>
+          </div>
+          <button id="completeToday" class="primary-action" type="button">봤어요</button>
+        </div>
+
+        <div class="video-frame">
+          <iframe
+            id="youtubePlayer"
+            title="단.단.단 성경통독 영상"
+            src=""
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+          <div class="empty-player" id="emptyPlayer">
+            <strong>교회 유튜브 재생목록을 연결해 주세요</strong>
+            <button id="connectPlaylist" class="primary-action" type="button">재생목록 연결</button>
+          </div>
+        </div>
+        <div class="video-actions">
+          <button id="refreshApp" class="subtle-action" type="button">새로고침</button>
+          <a class="youtube-link" id="openYoutube" href="#" target="_blank" rel="noreferrer">유튜브에서 열기</a>
+        </div>
+
+        <nav class="day-controls" aria-label="영상 이동">
+          <button id="prevDay" type="button">이전</button>
+          <button id="todayDay" type="button">오늘</button>
+          <span id="dayPosition">1 / 1</span>
+          <button id="nextDay" type="button">다음</button>
+        </nav>
+      </section>
+
+      <aside class="list-panel" aria-label="통독 목록">
+        <div class="progress-card">
+          <span class="label">나의 진행률</span>
+          <div class="progress-row">
+            <strong id="progressText">0%</strong>
+            <span id="progressCount">0개 완료</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progressFill"></div>
+          </div>
+          <button id="certificateToggle" class="secondary-action certificate-toggle" type="button" hidden>완독증서 받기</button>
+          <button id="progressTableToggle" class="secondary-action" type="button">전체 진행표</button>
+          <button id="completeBeforeToday" class="secondary-action" type="button">오늘 이전 통독 완료</button>
+          <button id="undoCompleteBeforeToday" class="secondary-action undo-action" type="button" hidden>방금 완료 처리 되돌리기</button>
+        </div>
+
+        <div class="search-row">
+          <input id="searchInput" type="search" placeholder="날짜, 성경 범위 검색" aria-label="통독 영상 검색" />
+        </div>
+
+        <div class="playlist-list" id="playlistList"></div>
+      </aside>
+      <footer class="app-footer" aria-label="교회 로고">
+        <img class="church-logo" src="./church-logo.png" alt="광주 신안교회" />
+      </footer>
+    </main>
+
+    <dialog id="settingsDialog">
+      <form method="dialog" class="settings-form">
+        <div class="dialog-header">
+          <h2>유튜브 연결</h2>
+          <button class="icon-button" value="close" aria-label="닫기" title="닫기">×</button>
+        </div>
+        <label>
+          재생목록 ID 또는 URL
+          <input id="playlistInput" type="text" placeholder="https://www.youtube.com/playlist?list=..." />
+        </label>
+        <p>
+          교회 유튜브 재생목록 주소를 붙여 넣으면 앱 전체가 그 목록으로 연결됩니다.
+        </p>
+        <menu>
+          <button value="cancel" type="reset">취소</button>
+          <button id="saveSettings" class="primary-action" value="default" type="button">저장</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="guideDialog">
+      <form method="dialog" class="guide-dialog">
+        <div class="dialog-header">
+          <h2>앱 안내</h2>
+          <button class="icon-button" value="close" aria-label="닫기" title="닫기">×</button>
+        </div>
+
+        <section class="guide-section" aria-labelledby="guide-install-title">
+          <h3 id="guide-install-title">홈 화면에 바로가기 만들기</h3>
+          <div class="guide-grid">
+            <article class="guide-item">
+              <span class="guide-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect>
+                  <path d="M10 18.5h4"></path>
+                  <path d="M12 6v7"></path>
+                  <path d="M9.5 8.5 12 6l2.5 2.5"></path>
+                </svg>
+              </span>
+              <div>
+                <strong>아이폰</strong>
+                <p>
+                  Safari에서 앱 주소(dan.shinan.or.kr)를 연 뒤, 공유 버튼
+                  <span class="inline-share-icon" aria-label="공유 버튼">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 3v12"></path>
+                      <path d="M7.5 7.5 12 3l4.5 4.5"></path>
+                      <path d="M5 11v8h14v-8"></path>
+                    </svg>
+                  </span>
+                  을 누르고 <b>홈 화면에 추가</b>를 선택하세요.
+                </p>
+              </div>
+            </article>
+
+            <article class="guide-item">
+              <span class="guide-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 3a9 9 0 1 0 9 9h-9z"></path>
+                  <path d="M12 3v9h9"></path>
+                  <path d="M12 12 6.5 20"></path>
+                </svg>
+              </span>
+              <div>
+                <strong>안드로이드</strong>
+                <p>Chrome에서 앱 주소(dan.shinan.or.kr)로 들어간 후, 앱 안의 <b>홈 화면 추가 (안드로이드)</b> 버튼을 누르세요.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="guide-notice" aria-labelledby="guide-video-title">
+          <span class="guide-icon notice-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M10 8 16 12l-6 4z"></path>
+              <rect x="3" y="5" width="18" height="14" rx="3"></rect>
+            </svg>
+          </span>
+          <div>
+            <h3 id="guide-video-title">영상 연결 안내</h3>
+            <p>
+              이 앱은 교회 유튜브 영상을 연결해서 보여줍니다. 유튜브에 영상이 올라온 뒤 앱에 반영되기까지
+              시간이 조금 걸릴 수 있어요. 영상이 보이지 않으면 <b>새로고침</b>을 눌러 주세요.
+            </p>
+          </div>
+        </section>
+      </form>
+    </dialog>
+
+    <dialog id="progressDialog" class="wide-dialog">
+      <form method="dialog" class="progress-dialog">
+        <div class="dialog-header">
+          <h2>전체 진행표</h2>
+          <button class="icon-button" value="close" aria-label="닫기" title="닫기">×</button>
+        </div>
+        <div id="progressOverview" class="progress-overview"></div>
+        <div id="progressCalendar" class="progress-calendar"></div>
+      </form>
+    </dialog>
+
+    <dialog id="certificateDialog" aria-labelledby="certificateTitle">
+      <div class="certificate-dialog-body">
+        <div class="dialog-header">
+          <h2 id="certificateTitle">완독증서</h2>
+          <form method="dialog">
+            <button class="icon-button" value="close" aria-label="닫기" title="닫기">×</button>
+          </form>
+        </div>
+        <form id="certificateForm" class="certificate-fields">
+          <p class="certificate-congratulations">한 해 동안 성경통독을 완료하신 것을 축하드립니다.</p>
+          <label for="certificateName">이름을 입력해주세요</label>
+          <input id="certificateName" type="text" autocomplete="name" maxlength="40" required />
+          <div id="certificateDateField" hidden>
+            <label for="certificateDate">마지막으로 통독 완료를 체크한 날짜</label>
+            <input id="certificateDate" type="date" min="2026-01-01" />
+          </div>
+          <button class="primary-action" type="submit">완독증서 보기</button>
+        </form>
+        <div id="certificatePreview" class="certificate-preview" hidden>
+          <img id="certificateImage" alt="" width="1440" height="1920" />
+          <button id="certificateSave" class="primary-action" type="button">핸드폰에 저장하기</button>
+          <button id="certificateEdit" class="secondary-action" type="button">이름 수정</button>
+        </div>
+        <p id="certificateStatus" role="status"></p>
+      </div>
+    </dialog>
+
+    <script src="./certificate-logo.js?v=30"></script>
+    <script src="./certificate.js?v=test-1"></script>
+    <script src="./app.js?v=test-1"></script>
+  </body>
+</html>
